@@ -6,7 +6,10 @@
   "scripts": {
     "test": "playwright test",
     "ui": "playwright test --ui --ui-host 0.0.0.0 --ui-port 9323",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up --build",
+    "docker:prod:report": "docker-compose -f docker-compose.prod.yml --profile report up --build"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",

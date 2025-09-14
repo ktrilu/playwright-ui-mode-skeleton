@@ -1,0 +1,25 @@
+FROM mcr.microsoft.com/playwright:v1.55.0-noble
+
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+
+COPY package*.json ./
+COPY tsconfig.json ./
+
+RUN npm ci && npx playwright install --with-deps
+
+COPY . .
+
+EXPOSE 9323 9229
+
+ENV NODE_ENV=development
+ENV CI=false
+ENV DEBUG=pw:api
+
+# Comando por defecto para desarrollo con hot reload
+CMD ["bash", "-lc", "DISPLAY=:99 npm test -- --ui --ui-host 0.0.0.0 --ui-port 9323"]

@@ -14,6 +14,8 @@ npm run ui      # Modo UI interactivo
 ### Desarrollo con Docker
 ```bash
 docker compose up --build # local
+docker-compose -f docker-compose.dev.yml up --build
+docker-compose -f docker-compose.prod.yml up --build
 
 # Acceder a: http://localhost:9323
 ```
@@ -22,7 +24,11 @@ docker compose up --build # local
 
 ```
 ├── Dockerfile              # Desarrollo local con UI
+├── Dockerfile.dev          # Desarrollo en Docker
+├── Dockerfile.prod         # Producción optimizada
 ├── docker-compose.yml      # Configuración local
+├── docker-compose.dev.yml  # Desarrollo Docker (solo UI)
+├── docker-compose.prod.yml # Producción
 ├── playwright.config.ts    # Configuración Playwright
 ├── tsconfig.json          # Configuración TypeScript
 └── tests/                 # Tests de ejemplo
@@ -36,6 +42,21 @@ docker compose up --build # local
 | `npm run test` | Tests headless |
 | `npm run ui` | UI mode local |
 | `npm run report` | Ver reportes HTML |
+| `npm run docker:dev` | UI mode en Docker |
+| `npm run docker:prod` | Tests de producción |
+| `npm run docker:prod:report` | Servidor de reportes |
+
+## 🐳 Configuraciones Docker
+
+### Desarrollo (`docker-compose.dev.yml`)
+- **UI Mode**: Puerto 9323
+- **Hot Reload**: ✅
+- **Volúmenes sincronizados**: ✅
+
+### Producción (`docker-compose.prod.yml`)
+- **Optimizado**: Multi-stage build
+- **Seguridad**: Usuario no-root
+- **Reportes**: Puerto 9999
 
 ## � Comandos Útiles
 
@@ -43,6 +64,12 @@ docker compose up --build # local
 # Desarrollo local
 npm install
 npm run ui
+
+# Desarrollo Docker
+npm run docker:dev
+
+# Producción
+npm run docker:prod
 
 # Limpiar
 docker-compose -f docker-compose.dev.yml down

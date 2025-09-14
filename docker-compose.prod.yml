@@ -1,0 +1,35 @@
+services:
+  pw-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      target: production
+    container_name: pw-tests-prod
+    volumes:
+      - ./test-results:/work/test-results:rw
+      - ./playwright-report:/work/playwright-report:rw
+    environment:
+      - NODE_ENV=production
+      - CI=true
+    restart: "no"  # No reiniciar automáticamente en producción
+    
+  # Servicio para generar reportes
+  pw-report:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      target: production
+    container_name: pw-report-server
+    ports:
+      - "9999:9999"
+    volumes:
+      - ./playwright-report:/work/playwright-report:ro
+    command: ["npx", "playwright", "show-report", "--host", "0.0.0.0", "--port", "9999"]
+    depends_on:
+      - pw-prod
+    profiles:
+      - report  # Solo se ejecuta con --profile report
+
+networks:
+  default:
+    name: playwright-prod

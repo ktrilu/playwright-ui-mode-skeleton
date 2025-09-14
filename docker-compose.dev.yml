@@ -1,0 +1,19 @@
+services:
+  pw-ui-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: pw-ui-dev
+    ports:
+      - "9323:9323"  # Playwright UI
+    volumes:
+      - ./:/work
+      - /work/node_modules
+      - ./test-results:/work/test-results
+    environment:
+      - NODE_ENV=development
+      - CI=false
+      - DEBUG=pw:api
+    restart: unless-stopped
+    stdin_open: true
+    tty: true

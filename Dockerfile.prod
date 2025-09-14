@@ -1,0 +1,55 @@
+# Multi-stage build para producción
+FROM mcr.microsoft.com/playwright:v1.55.0-noble AS base
+
+WORKDIR /work
+
+# Copiar archivos de configuración
+COPY package*.json ./
+COPY tsconfig.json ./
+
+# Instalar dependencias de producción únicamente
+RUN npm ci --only=production && \
+    npx playwright install --with-deps && \
+    npm cache clean --force
+
+# Stage de build (si necesitas compilar TypeScript)
+FROM base AS build
+RUN npm ci
+COPY . .
+# Si tienes un build step, descomenta la siguiente línea:
+# RUN npm run build
+
+# Stage de producción
+FROM mcr.microsoft.com/playwright:v1.55.0-noble AS production
+
+# Crear usuario no-root para seguridad
+RUN groupadd -r playwright && useradd -r -g playwright playwright
+
+WORKDIR /work
+
+# Copiar solo las dependencias de producción desde base
+COPY --from=base /work/node_modules ./node_modules
+COPY --from=base /root/.cache/ms-playwright /root/.cache/ms-playwright
+
+# Copiar archivos necesarios
+COPY package*.json ./
+COPY playwright.config.ts ./
+COPY tests/ ./tests/
+
+# Cambiar permisos
+RUN chown -R playwright:playwright /work
+
+# Variables de entorno para producción
+ENV NODE_ENV=production
+ENV CI=true
+ENV PLAYWRIGHT_BROWSERS_PATH=/root/.cache/ms-playwright
+
+# Usuario no-root
+USER playwright
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD npx playwright --version || exit 1
+
+# Comando por defecto para ejecutar tests en producción
+CMD ["npx", "playwright", "test", "--reporter=html,junit"]
