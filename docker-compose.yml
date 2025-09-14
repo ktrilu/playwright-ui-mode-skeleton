@@ -1,0 +1,12 @@
+services:
+  pw-ui:
+    build: .
+    container_name: pw-ui
+    ports:
+      - "9323:9323"
+    volumes:
+      - ./:/work
+      - /work/node_modules
+    environment:
+      - CI=false
+    restart: unless-stopped
